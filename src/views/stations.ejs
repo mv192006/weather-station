@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Directory</p>
+    <h1>Stations <span class="count-pill"><%= list.length %></span></h1>
+    <p class="lead">Search registered weather stations by name or region.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/stations/new">+ Add station</a>
+  </div>
+</section>
+
+<div class="panel">
+  <form method="get" action="/stations" class="inline search-bar">
+    <input name="q" value="<%= q %>" placeholder="Search by name or location (e.g. Pune, Coast)..." aria-label="Search stations">
+    <button class="btn" type="submit">Search</button>
+    <% if (q) { %><a class="btn ghost" href="/stations">Clear</a><% } %>
+  </form>
+  <% if (!list.length) { %>
+    <div class="empty-state compact">
+      <p class="lead">No stations match "<%= q %>". <a href="/stations/new">Add a new station</a> or <a href="/stations">view all</a>.</p>
+    </div>
+  <% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>Station</th><th>Location</th><th>Coordinates</th><th>Elevation</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(s => { %>
+      <tr>
+        <td><a class="row-title" href="/stations/<%= s.id %>"><%- s.name %></a></td>
+        <td><%- s.location %></td>
+        <td class="mono"><%= s.latitude %>, <%= s.longitude %></td>
+        <td><span class="elev-badge"><%= s.elevation %> m</span></td>
+        <td class="right"><a class="btn ghost sm" href="/stations/<%= s.id %>">Inspect</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

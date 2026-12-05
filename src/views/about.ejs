@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Architecture</p>
+    <h1>How this app works</h1>
+    <p class="lead">Where each Express.js requirement lives in the codebase.</p>
+  </div>
+</section>
+<div class="panel">
+  <div class="scroll"><table>
+    <thead><tr><th>Concept</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Routing</strong></td><td><code>src/routes/*.js</code>: params (<code>/stations/:id</code>), query (<code>?q=</code>), GET, POST, DELETE-style actions</td></tr>
+      <tr><td><strong>Custom middleware</strong></td><td><code>requestLogger</code>, <code>securityHeaders</code>, <code>rateLimit</code> (on <code>/api</code>), <code>apiKey</code> (on <code>POST /api/readings</code>)</td></tr>
+      <tr><td><strong>Built-in middleware</strong></td><td><code>urlencoded</code>, <code>json</code>, <code>static</code> in <code>src/app.js</code></td></tr>
+      <tr><td><strong>Form processing</strong></td><td>Add station and log reading forms, then a 303 redirect</td></tr>
+      <tr><td><strong>Validation</strong></td><td><code>src/validators.js</code>: ranges for each sensor value, future-time check, station must exist</td></tr>
+      <tr><td><strong>Static files</strong></td><td><code>public/css/style.css</code></td></tr>
+      <tr><td><strong>Error handling</strong></td><td>Try <a href="/crash">/crash</a>, <a href="/nope">/nope</a>, or <code>POST /api/readings</code> without a key (401)</td></tr>
+      <tr><td><strong>JSON API</strong></td><td><a href="/api/stations">/api/stations</a>, <code>/api/stations/:id/readings</code>, <code>/api/stations/:id/summary</code></td></tr>
+    </tbody>
+  </table></div>
+</div>
+<%- include('partials/foot') %>

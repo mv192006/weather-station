@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<div class="panel empty-state">
+  <p class="eyebrow">HTTP <%= status %></p>
+  <h1><%= status === 404 ? "We can't find that page." : 'Something went wrong.' %></h1>
+  <p class="lead"><%= message %></p>
+  <p><a class="btn" href="/">Back to dashboard</a></p>
+</div>
+<%- include('partials/foot') %>

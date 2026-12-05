@@ -1,0 +1,89 @@
+<%- include('partials/head') %>
+<p class="crumb"><a href="/">← Dashboard</a> <span>/</span> <a href="/stations">Stations</a></p>
+
+<% const tone = sum.latest ? tempTone(sum.latest.temperature) : 'muted'; %>
+<div class="panel hero-panel">
+  <div class="hero-top">
+    <div>
+      <p class="eyebrow">Station Detail · <%= station.id.toUpperCase() %></p>
+      <h1><%- station.name %></h1>
+      <p class="lead meta-line">
+        <span><%- station.location %></span>
+        <span>·</span>
+        <span class="mono"><%= station.latitude %>, <%= station.longitude %></span>
+        <span>·</span>
+        <span class="elev-badge"><%= station.elevation %> m</span>
+      </p>
+      <div class="tags">
+        <% if (sum.alerts.length) { %>
+          <% sum.alerts.forEach(a => { %><span class="tag warn"><%= a %></span> <% }) %>
+        <% } else if (sum.latest) { %>
+          <span class="tag ok">Normal conditions</span>
+        <% } %>
+        <% if (sum.latest) { %><span class="updated">Updated <%= timeAgo(sum.latest.recordedAt) %></span><% } %>
+      </div>
+    </div>
+    <% if (sum.latest) { %>
+    <div class="hero-temp">
+      <div class="temp xl tone-<%= tone %>"><%= sum.latest.temperature %><small>°C</small></div>
+      <svg viewBox="0 0 200 42" class="spark wide tone-svg-<%= tone %>" aria-label="Temperature, last 24 hours">
+        <defs>
+          <linearGradient id="g-detail-<%= station.id %>" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <polygon class="spark-area" points="<%= sparkArea(sum.series) %>" fill="url(#g-detail-<%= station.id %>)" />
+        <polyline points="<%= spark(sum.series) %>" />
+      </svg>
+    </div>
+    <% } %>
+  </div>
+
+  <% if (sum.latest) { %>
+  <ul class="stats four detail-stats">
+    <li><span>24h low</span><strong><%= sum.min %> °C</strong></li>
+    <li><span>24h high</span><strong><%= sum.max %> °C</strong></li>
+    <li><span>24h average</span><strong><%= sum.avg %> °C</strong></li>
+    <li><span>24h rainfall</span><strong><%= sum.rain %> mm</strong></li>
+    <li><span>Humidity</span><strong><%= sum.latest.humidity %>%</strong></li>
+    <li><span>Pressure</span><strong><%= sum.latest.pressure %> hPa</strong></li>
+    <li><span>Wind speed</span><strong><%= sum.latest.windSpeed %> km/h</strong></li>
+    <li><span>Total readings</span><strong><%= sum.count %></strong></li>
+  </ul>
+  <% } else { %>
+  <p class="lead">No readings yet. Log the first sensor measurement below.</p>
+  <% } %>
+</div>
+
+<% if (sum.latest) { %>
+<div class="panel">
+  <div class="panel-head">
+    <h2>Recent readings</h2>
+    <span class="muted">Latest <%= history.length %> entries (IST)</span>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Time</th><th>Temp</th><th>Humidity</th><th>Pressure</th><th>Wind</th><th>Rain</th></tr></thead>
+    <tbody>
+    <% history.forEach(r => { %>
+      <tr>
+        <td><%= new Date(r.recordedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></td>
+        <td class="mono"><strong><%= r.temperature %> °C</strong></td>
+        <td class="mono"><%= r.humidity %>%</td>
+        <td class="mono"><%= r.pressure %> hPa</td>
+        <td class="mono"><%= r.windSpeed %> km/h</td>
+        <td class="mono"><%= r.rainfall %> mm</td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<% } %>
+
+<div class="actions">
+  <a class="btn" href="/readings/new?station=<%= station.id %>">+ Log a reading</a>
+  <form method="post" action="/stations/<%= station.id %>/delete" class="inline" onsubmit="return confirm('Delete this station and all its readings?');">
+    <button class="btn danger-ghost" type="submit">Delete station</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

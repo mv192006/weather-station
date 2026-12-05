@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<p class="crumb"><a href="/stations">← Stations</a></p>
+<div class="panel form-panel">
+  <p class="eyebrow">New Station</p>
+  <h1>Add a station</h1>
+  <p class="lead">Register a weather monitoring location with its geographic coordinates.</p>
+  <% if (Object.keys(errors).length) { %><div class="alert" role="alert">Fix the <%= Object.keys(errors).length %> highlighted field(s) and save again.</div><% } %>
+  <form method="post" action="/stations" novalidate class="form">
+    <% const f = (n) => errors[n] ? errors[n].msg : null; %>
+    <label>Station name
+      <input name="name" type="text" placeholder="e.g. Nashik Central" value="<%= values.name || '' %>" class="<%= f('name') ? 'bad' : '' %>">
+      <% if (f('name')) { %><span class="err"><%= f('name') %></span><% } %>
+    </label>
+    <label>Location
+      <input name="location" type="text" placeholder="e.g. Nashik, Maharashtra" value="<%= values.location || '' %>" class="<%= f('location') ? 'bad' : '' %>">
+      <% if (f('location')) { %><span class="err"><%= f('location') %></span><% } %>
+    </label>
+    <div class="form-row">
+      <label>Latitude
+        <input name="latitude" type="number" step="any" placeholder="19.9975" value="<%= values.latitude || '' %>" class="<%= f('latitude') ? 'bad' : '' %>">
+        <% if (f('latitude')) { %><span class="err"><%= f('latitude') %></span><% } %>
+      </label>
+      <label>Longitude
+        <input name="longitude" type="number" step="any" placeholder="73.7898" value="<%= values.longitude || '' %>" class="<%= f('longitude') ? 'bad' : '' %>">
+        <% if (f('longitude')) { %><span class="err"><%= f('longitude') %></span><% } %>
+      </label>
+    </div>
+    <label>Elevation (m)
+      <input name="elevation" type="number" step="any" placeholder="565" value="<%= values.elevation || '' %>" class="<%= f('elevation') ? 'bad' : '' %>">
+      <% if (f('elevation')) { %><span class="err"><%= f('elevation') %></span><% } %>
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Save station</button>
+      <a class="btn ghost" href="/stations">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('partials/foot') %>

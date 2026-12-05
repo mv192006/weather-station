@@ -1,0 +1,100 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Telemetry Overview</p>
+    <h1>Current conditions</h1>
+    <p class="lead">Live sensor snapshots and 24-hour temperature trends across registered stations.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn ghost" href="/stations/new">+ Add station</a>
+    <a class="btn" href="/readings/new">Log reading</a>
+  </div>
+</section>
+
+<section class="kpi-grid" aria-label="Network summary">
+  <div class="kpi">
+    <span class="kpi-label">Active stations</span>
+    <strong class="kpi-val"><%= cards.length %></strong>
+    <span class="kpi-sub"><%= cards.filter(c => c.latest).length %> reporting</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Warmest now</span>
+    <strong class="kpi-val tone-<%= warmest ? tempTone(warmest.latest.temperature) : 'muted' %>"><%= warmest ? warmest.latest.temperature + '°C' : '--' %></strong>
+    <span class="kpi-sub"><%- warmest ? warmest.name : 'No readings' %></span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Coolest now</span>
+    <strong class="kpi-val tone-<%= coolest ? tempTone(coolest.latest.temperature) : 'muted' %>"><%= coolest ? coolest.latest.temperature + '°C' : '--' %></strong>
+    <span class="kpi-sub"><%- coolest ? coolest.name : 'No readings' %></span>
+  </div>
+  <div class="kpi <%= alertCount ? 'kpi-alert' : '' %>">
+    <span class="kpi-label">Active alerts</span>
+    <strong class="kpi-val"><%= alertCount %></strong>
+    <span class="kpi-sub"><%= alertCount ? 'Threshold exceeded' : 'All stations normal' %></span>
+  </div>
+</section>
+
+<% if (!cards.length) { %>
+  <div class="panel empty-state">
+    <h2>No stations yet</h2>
+    <p class="muted">Register your first weather station to start tracking temperature, humidity, pressure, wind, and rainfall.</p>
+    <a class="btn" href="/stations/new">Add your first station</a>
+  </div>
+<% } else { %>
+<div class="grid">
+<% cards.forEach(c => { const tone = c.latest ? tempTone(c.latest.temperature) : 'muted'; %>
+  <a class="card tone-border-<%= tone %> <%= c.alerts.length ? 'has-alert' : '' %>" href="/stations/<%= c.id %>">
+    <div class="top">
+      <div class="card-title">
+        <div class="title-row">
+          <h2><%- c.name %></h2>
+          <span class="elev-badge"><%= c.elevation %>m</span>
+        </div>
+        <p class="muted"><%- c.location %></p>
+      </div>
+      <div class="temp tone-<%= tone %>"><%= c.latest ? c.latest.temperature : '--' %><small>°C</small></div>
+    </div>
+    <% if (c.latest) { %>
+    <div class="spark-wrap">
+      <div class="spark-meta">
+        <span>24h trend</span>
+        <span><%= c.min %>° – <%= c.max %>°C</span>
+      </div>
+      <svg viewBox="0 0 200 42" class="spark tone-svg-<%= tone %>" aria-label="Temperature, last 24 hours">
+        <defs>
+          <linearGradient id="g-<%= c.id %>" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <polygon class="spark-area" points="<%= sparkArea(c.series) %>" fill="url(#g-<%= c.id %>)" />
+        <polyline points="<%= spark(c.series) %>" />
+      </svg>
+    </div>
+    <ul class="stats">
+      <li><span>Humidity</span><strong><%= c.latest.humidity %>%</strong></li>
+      <li><span>Pressure</span><strong><%= c.latest.pressure %> <small>hPa</small></strong></li>
+      <li><span>Wind</span><strong><%= c.latest.windSpeed %> <small>km/h</small></strong></li>
+      <li><span>Rain 24h</span><strong><%= c.rain %> <small>mm</small></strong></li>
+    </ul>
+    <div class="card-foot">
+      <div class="tags">
+        <% if (c.alerts.length) { %>
+          <% c.alerts.forEach(a => { %><span class="tag warn"><%= a %></span><% }) %>
+        <% } else { %>
+          <span class="tag ok">Normal</span>
+        <% } %>
+      </div>
+      <span class="updated"><%= timeAgo(c.latest.recordedAt) %></span>
+    </div>
+    <% } else { %>
+    <div class="card-empty">
+      <p class="muted">No readings logged yet.</p>
+      <span class="tag neutral">Awaiting data</span>
+    </div>
+    <% } %>
+  </a>
+<% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

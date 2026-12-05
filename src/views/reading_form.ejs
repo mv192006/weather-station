@@ -1,0 +1,55 @@
+<%- include('partials/head') %>
+<p class="crumb"><a href="/">← Dashboard</a></p>
+<div class="panel form-panel">
+  <p class="eyebrow">Sensor Entry</p>
+  <h1>Log a reading</h1>
+  <p class="lead">Record manual observations or automate uploads via <code>POST /api/readings</code> with an API key.</p>
+  <% if (Object.keys(errors).length) { %><div class="alert" role="alert">Fix the <%= Object.keys(errors).length %> highlighted field(s) and save again.</div><% } %>
+  <% if (!stations.length) { %><p><a class="btn" href="/stations/new">Add a station first</a></p><% } else { %>
+  <form method="post" action="/readings" novalidate class="form">
+    <% const f = (n) => errors[n] ? errors[n].msg : null; %>
+    <label>Station
+      <select name="stationId" class="<%= f('stationId') ? 'bad' : '' %>">
+        <option value="">Choose a station</option>
+        <% stations.forEach(s => { %><option value="<%= s.id %>" <%= values.stationId === s.id ? 'selected' : '' %>><%- s.name %> (<%- s.location %>)</option><% }) %>
+      </select>
+      <% if (f('stationId')) { %><span class="err"><%= f('stationId') %></span><% } %>
+    </label>
+    <div class="form-row">
+      <label>Temperature (°C)
+        <input name="temperature" type="number" step="any" placeholder="27.5" value="<%= values.temperature || '' %>" class="<%= f('temperature') ? 'bad' : '' %>">
+        <% if (f('temperature')) { %><span class="err"><%= f('temperature') %></span><% } %>
+      </label>
+      <label>Humidity (%)
+        <input name="humidity" type="number" step="any" placeholder="58" value="<%= values.humidity || '' %>" class="<%= f('humidity') ? 'bad' : '' %>">
+        <% if (f('humidity')) { %><span class="err"><%= f('humidity') %></span><% } %>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Pressure (hPa)
+        <input name="pressure" type="number" step="any" placeholder="1012" value="<%= values.pressure || '' %>" class="<%= f('pressure') ? 'bad' : '' %>">
+        <% if (f('pressure')) { %><span class="err"><%= f('pressure') %></span><% } %>
+      </label>
+      <label>Wind speed (km/h)
+        <input name="windSpeed" type="number" step="any" placeholder="12.4" value="<%= values.windSpeed || '' %>" class="<%= f('windSpeed') ? 'bad' : '' %>">
+        <% if (f('windSpeed')) { %><span class="err"><%= f('windSpeed') %></span><% } %>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Rainfall (mm)
+        <input name="rainfall" type="number" step="any" placeholder="0" value="<%= values.rainfall || '' %>" class="<%= f('rainfall') ? 'bad' : '' %>">
+        <% if (f('rainfall')) { %><span class="err"><%= f('rainfall') %></span><% } %>
+      </label>
+      <label>Recorded at (optional)
+        <input name="recordedAt" type="datetime-local" value="<%= values.recordedAt || '' %>" class="<%= f('recordedAt') ? 'bad' : '' %>">
+        <% if (f('recordedAt')) { %><span class="err"><%= f('recordedAt') %></span><% } %>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">Save reading</button>
+      <a class="btn ghost" href="/">Cancel</a>
+    </div>
+  </form>
+  <% } %>
+</div>
+<%- include('partials/foot') %>
